@@ -1,6 +1,7 @@
 package wav
 
 import (
+	"fmt"
 	"io"
 )
 
@@ -28,4 +29,15 @@ type WavData struct {
 
 type Sample struct {
 	Values [2]int
+}
+
+// checkChannelCount reports an error when n cannot be stored in Sample.Values.
+// Zero is rejected as well: a 0-channel header has a zero block align, and
+// ReadSamples would divide by that.
+func checkChannelCount(n int) error {
+	maxChannels := len(Sample{}.Values)
+	if n > 0 && n <= maxChannels {
+		return nil
+	}
+	return fmt.Errorf("wav: %d channels not supported (max %d)", n, maxChannels)
 }

@@ -78,6 +78,10 @@ func (r *Reader) ReadSamples(params ...uint32) (samples []Sample, err error) {
 	}
 
 	numChannels := int(format.NumChannels)
+	if err = checkChannelCount(numChannels); err != nil {
+		return
+	}
+
 	blockAlign := int(format.BlockAlign)
 	bitsPerSample := int(format.BitsPerSample)
 
@@ -141,6 +145,9 @@ func (r *Reader) ReadSamples(params ...uint32) (samples []Sample, err error) {
 }
 
 func (r *Reader) IntValue(sample Sample, channel uint) int {
+	if channel >= uint(len(sample.Values)) {
+		return 0
+	}
 	return sample.Values[channel]
 }
 
